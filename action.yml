@@ -1,0 +1,31 @@
+name: envdocs-check
+description: Fail when code uses environment variables that .env.example does not document
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  path:
+    description: Folder to scan
+    default: .
+  example:
+    description: Example env file, relative to path
+    default: .env.example
+  ignore:
+    description: Comma-separated variable names to ignore (wildcards allowed)
+    default: ''
+  fail-on-unused:
+    description: Set to true to also fail on documented variables that are never used
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - shell: pwsh
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_EXAMPLE: ${{ inputs.example }}
+        INPUT_IGNORE: ${{ inputs.ignore }}
+        INPUT_UNUSED: ${{ inputs.fail-on-unused }}
+        ACTION_DIR: ${{ github.action_path }}
+      run: |
+        & "$env:ACTION_DIR/check-env.ps1" -Path $env:INPUT_PATH -Example $env:INPUT_EXAMPLE -Ignore $env:INPUT_IGNORE -FailOnUnused:($env:INPUT_UNUSED -eq 'true')
+        exit $LASTEXITCODE
